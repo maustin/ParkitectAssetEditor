@@ -316,6 +316,70 @@ namespace ParkitectAssetEditor
 
         #endregion
 
+        #region shop
+
+        /// <summary>
+        /// How guests may walk over/through the shop's footprint.
+        /// </summary>
+        public enum WalkableFlag
+        {
+            NOT_WALKABLE,
+            WALKABLE,
+            DIRECTIONAL,
+            FORWARD
+        }
+
+        /// <summary>
+        /// Products sold by this shop (food stall etc.). Read by the EssentialLoader2 runtime.
+        /// </summary>
+        public List<ShopProduct> Products = new List<ShopProduct>();
+
+        public WalkableFlag Walkable = WalkableFlag.DIRECTIONAL;
+
+        #endregion
+
+        #region path
+
+        public enum PathMaterial
+        {
+            Tiled,
+            Sheet,
+            Custom
+        }
+
+        public enum PathTypes
+        {
+            Employee,
+            Normal,
+            Queue
+        }
+
+        public PathTypes PathType = PathTypes.Normal;
+        public PathMaterial PathMaterialType = PathMaterial.Tiled;
+
+        [JsonIgnore]
+        public Texture2D PathSheet
+        {
+            get { return GameObjectHashMap.Instance.GetTexture(Guid + ".path_sheet") as Texture2D; }
+            set { GameObjectHashMap.Instance.SetTexture(Guid + ".path_sheet", value); }
+        }
+
+        [JsonIgnore]
+        public Texture2D PathMask
+        {
+            get { return GameObjectHashMap.Instance.GetTexture(Guid + ".path_mask") as Texture2D; }
+            set { GameObjectHashMap.Instance.SetTexture(Guid + ".path_mask", value); }
+        }
+
+        [JsonIgnore]
+        public Texture2D PathNormal
+        {
+            get { return GameObjectHashMap.Instance.GetTexture(Guid + ".path_normal") as Texture2D; }
+            set { GameObjectHashMap.Instance.SetTexture(Guid + ".path_normal", value); }
+        }
+
+        #endregion
+
         #region flatride
 
         public string Description;

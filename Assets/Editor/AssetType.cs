@@ -16,6 +16,12 @@
         FlatRide = 8,
         ImageSign = 9,
         Train = 10,
+        // Extended types handled in-game by the EssentialLoader2 runtime mod, which
+        // dispatches on these integer values (Shop=11, Door=12, Path=13).
+        Shop = 11,
+        Door = 12,
+        Path = 13,
+        Generic = 14,
         ParticleEffect = 10001,
         Custom = 10002
     }

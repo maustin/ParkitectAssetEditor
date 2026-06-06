@@ -60,6 +60,10 @@ namespace ParkitectAssetEditor.UI
             { AssetType.Lamp, new DefaultAssetHandler(AssetType.Lamp) },
             { AssetType.ParticleEffect, new ParticleEffectAssetHandler() },
             { AssetType.Custom, new CustomAssetHandler() },
+            { AssetType.Shop, new ShopAssetHandler() },
+            { AssetType.Door, new DoorAssetHandler() },
+            { AssetType.Path, new PathAssetHandler() },
+            { AssetType.Generic, new DefaultAssetHandler(AssetType.Generic) },
         };
 
         [MenuItem("Window/Parkitect Asset Editor")]

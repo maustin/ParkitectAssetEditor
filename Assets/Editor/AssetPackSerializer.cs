@@ -50,6 +50,21 @@ namespace ParkitectAssetEditor
                         prefabPaths.Add(CreatePrefab(asset.RearCar.GameObject, asset.RearCar.Guid));
                     }
                 }
+                else if (asset.Type == AssetType.Shop)
+                {
+                    foreach (var product in asset.Products)
+                    {
+                        prefabPaths.Add(CreatePrefab(product.Trash, product.TrashGuid));
+                        prefabPaths.Add(CreatePrefab(product.Product, product.Guid));
+                    }
+                    prefabPaths.Add(CreatePrefab(asset.GameObject, asset.Guid));
+                }
+                else if (asset.Type == AssetType.Path)
+                {
+                    prefabPaths.Add(CreateTexture(asset.PathSheet, asset.Guid + ".path_sheet"));
+                    prefabPaths.Add(CreateTexture(asset.PathMask, asset.Guid + ".path_mask"));
+                    prefabPaths.Add(CreateTexture(asset.PathNormal, asset.Guid + ".path_normal"));
+                }
                 else
                 {
                     asset.LeadCar = null;
@@ -64,11 +79,19 @@ namespace ParkitectAssetEditor
                 new AssetBundleBuild()
                 {
                     assetBundleName = "assetPack",
-                    assetNames      = prefabPaths.ToArray()
+                    assetNames      = prefabPaths.Where(p => !string.IsNullOrEmpty(p)).ToArray()
                 }
             };
 
-            BuildPipeline.BuildAssetBundles(ProjectManager.Project.Value.ModDirectory, descriptor, BuildAssetBundleOptions.ForceRebuildAssetBundle | BuildAssetBundleOptions.DeterministicAssetBundle | BuildAssetBundleOptions.UncompressedAssetBundle | BuildAssetBundleOptions.StrictMode, BuildTarget.StandaloneWindows);
+            const BuildAssetBundleOptions options = BuildAssetBundleOptions.ForceRebuildAssetBundle | BuildAssetBundleOptions.DeterministicAssetBundle | BuildAssetBundleOptions.UncompressedAssetBundle | BuildAssetBundleOptions.StrictMode;
+
+#if UNITY_STANDALONE_OSX
+            BuildPipeline.BuildAssetBundles(ProjectManager.Project.Value.ModDirectory, descriptor, options, BuildTarget.StandaloneOSX);
+#elif UNITY_STANDALONE_WIN
+            BuildPipeline.BuildAssetBundles(ProjectManager.Project.Value.ModDirectory, descriptor, options, BuildTarget.StandaloneWindows);
+#else
+            BuildPipeline.BuildAssetBundles(ProjectManager.Project.Value.ModDirectory, descriptor, options, BuildTarget.StandaloneLinux64);
+#endif
 
             return true;
         }
@@ -84,6 +107,35 @@ namespace ParkitectAssetEditor
 
             PrefabUtility.SaveAsPrefabAsset(gameObject, path);
 
+            return path;
+        }
+
+        /// <summary>
+        /// Exports a texture (used by custom paths) into the asset pack as a PNG.
+        /// The EssentialLoader2 runtime loads these from Assets/Resources/AssetPack/{guid}.png.
+        /// </summary>
+        private static string CreateTexture(Texture2D texture2D, string Guid)
+        {
+            if (texture2D == null)
+            {
+                return null;
+            }
+
+            string currentTexturePath = AssetDatabase.GetAssetPath(texture2D);
+
+            TextureImporter importer = (TextureImporter) TextureImporter.GetAtPath(currentTexturePath);
+            importer.textureType = TextureImporterType.Default;
+            importer.textureCompression = TextureImporterCompression.Uncompressed;
+            importer.isReadable = true;
+
+            AssetDatabase.ImportAsset(importer.assetPath);
+            Texture2D inst = (Texture2D) AssetDatabase.LoadAssetAtPath(importer.assetPath, typeof(Texture2D));
+            EditorUtility.SetDirty(inst);
+
+            string path = string.Format("Assets/Resources/AssetPack/{0}.png", Guid);
+            byte[] data = inst.EncodeToPNG();
+            Debug.Log(data.Length / 1024 + "Kb was saved as: " + path);
+            File.WriteAllBytes(path, data);
             return path;
         }
 

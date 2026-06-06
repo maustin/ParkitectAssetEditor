@@ -19,7 +19,8 @@ namespace ParkitectAssetEditor.GizmoRenderers
         /// </returns>
         public bool CanRender(Asset asset)
         {
-            return asset.Type == AssetType.Deco || asset.Type == AssetType.Wall;
+            return asset.Type == AssetType.Deco || asset.Type == AssetType.Wall
+                || asset.Type == AssetType.Shop || asset.Type == AssetType.Door;
         }
 
         /// <summary>
