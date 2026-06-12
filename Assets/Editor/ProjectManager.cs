@@ -97,6 +97,18 @@ namespace ParkitectAssetEditor
             {
                 File.Copy(path, Path.Combine(Project.Value.ModDirectory, Project.Value.ProjectFile), true);
 
+                // Per-platform bundle folders (built by AssetPackSerializer.CreateAssetBundle) each need their own
+                // copy of the project file: the game resolves the "assetPack" bundle relative to the .assetProject
+                // path it is constructed with.
+                foreach (var platformFolder in new[] { "osx", "linux" })
+                {
+                    var platformDirectory = Path.Combine(Project.Value.ModDirectory, platformFolder);
+                    if (Directory.Exists(platformDirectory))
+                    {
+                        File.Copy(path, Path.Combine(platformDirectory, Project.Value.ProjectFile), true);
+                    }
+                }
+
                 var assetZipPath = Path.Combine(Project.Value.ModDirectory, "assets.zip");
 
                 // Always delete the old file. It will get recreated if the user checked the checkbox.

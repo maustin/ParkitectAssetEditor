@@ -85,15 +85,34 @@ namespace ParkitectAssetEditor
 
             const BuildAssetBundleOptions options = BuildAssetBundleOptions.ForceRebuildAssetBundle | BuildAssetBundleOptions.DeterministicAssetBundle | BuildAssetBundleOptions.UncompressedAssetBundle | BuildAssetBundleOptions.StrictMode;
 
-#if UNITY_STANDALONE_OSX
-            BuildPipeline.BuildAssetBundles(ProjectManager.Project.Value.ModDirectory, descriptor, options, BuildTarget.StandaloneOSX);
-#elif UNITY_STANDALONE_WIN
+            // Shaders inside a bundle are compiled only for the build target's graphics APIs, so a single Windows
+            // bundle renders custom/Standard shaders wrong on Mac (Metal) and Linux (Vulkan/OpenGL). Build one bundle
+            // per desktop platform: Windows at the mod root (back-compat with existing loaders), Mac and Linux into
+            // subfolders. Parkitect loads the "assetPack" bundle from the directory containing the .assetProject it
+            // is given, so a loader can pick the platform folder at runtime (ProjectManager.Export copies the project
+            // file into each subfolder).
             BuildPipeline.BuildAssetBundles(ProjectManager.Project.Value.ModDirectory, descriptor, options, BuildTarget.StandaloneWindows);
-#else
-            BuildPipeline.BuildAssetBundles(ProjectManager.Project.Value.ModDirectory, descriptor, options, BuildTarget.StandaloneLinux64);
-#endif
+            BuildPlatformVariant(descriptor, options, BuildTarget.StandaloneOSX, "osx");
+            BuildPlatformVariant(descriptor, options, BuildTarget.StandaloneLinux64, "linux");
 
             return true;
+        }
+
+        /// <summary>
+        /// Builds the asset bundle for an additional platform into a subfolder of the mod directory.
+        /// Skips (with a warning) when build support for that platform is not installed in this editor.
+        /// </summary>
+        private static void BuildPlatformVariant(AssetBundleBuild[] descriptor, BuildAssetBundleOptions options, BuildTarget target, string folderName)
+        {
+            if (!BuildPipeline.IsBuildTargetSupported(BuildTargetGroup.Standalone, target))
+            {
+                Debug.LogWarning(string.Format("Skipping {0} asset bundle: build support for {1} is not installed.", folderName, target));
+                return;
+            }
+
+            var outputDirectory = Path.Combine(ProjectManager.Project.Value.ModDirectory, folderName);
+            Directory.CreateDirectory(outputDirectory);
+            BuildPipeline.BuildAssetBundles(outputDirectory, descriptor, options, target);
         }
 
         private static string CreatePrefab(GameObject gameObject, string Guid)
